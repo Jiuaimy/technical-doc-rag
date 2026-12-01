@@ -1,0 +1,33 @@
+services:
+  db:
+    image: pgvector/pgvector@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    environment:
+      POSTGRES_DB: knowforge_dev
+      POSTGRES_USER: knowforge
+      POSTGRES_PASSWORD: knowforge_ci
+    ports:
+      - target: 5432
+        host_ip: 127.0.0.1
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "knowforge", "-d", "knowforge_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+  redis:
+    image: redis@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499
+    ports:
+      - target: 6379
+        host_ip: 127.0.0.1
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:535b0b2eb8e184668698ebe8204f86ed5e57825965fc5b81b9992c556822e6b9
+    command: ["--model", "/models/qwen2.5-1.5b-instruct-q4_k_m.gguf", "--alias", "knowforge-local", "--ctx-size", "4096", "--parallel", "1", "--threads", "4", "--host", "0.0.0.0", "--port", "8080"]
+    volumes:
+      - ../.models/ci/llm:/models:ro
+    ports:
+      - target: 8080
+        host_ip: 127.0.0.1

@@ -1,0 +1,18 @@
+[
+  {"split":"calibration","question":"E17 联网故障怎么处理？","heading":"AX-100 / E17 联网故障","snippet":"确认网线两端已插紧，再查看交换机端口的链路指示灯。","supported":true},
+  {"split":"calibration","question":"工单要附哪些信息？","heading":"AX-100 / 何时升级工单","snippet":"仍无法获取 IP 地址时，提交工单并附上故障码、MAC 地址和链路检查结果。","supported":true},
+  {"split":"calibration","question":"谁来检查 DHCP 地址池？","heading":"AX-100 / E17 联网故障 / 链路正常时","snippet":"记录设备的 MAC 地址和交换机端口编号，请现场网络管理员检查 DHCP 地址池。","supported":true},
+  {"split":"calibration","question":"ClusterIP Service 能在集群外直接访问吗？","heading":"Kubernetes / Service / ClusterIP","snippet":"ClusterIP Service 只有集群内部可以访问。","supported":true},
+  {"split":"calibration","question":"E17 维修费用怎么报销？","heading":"AX-100 / E17 联网故障","snippet":"确认网线两端已插紧，再查看交换机端口的链路指示灯。","supported":false},
+  {"split":"calibration","question":"本周公司食堂几点开门？","heading":"AX-100 / 何时升级工单","snippet":"仍无法获取 IP 地址时，提交工单并附上故障码、MAC 地址和链路检查结果。","supported":false},
+  {"split":"calibration","question":"存活探针失败时，Kubernetes 会对容器做什么？","heading":"Kubernetes / 探针 / 就绪探针","snippet":"就绪探针检查容器是否准备好接受流量。","supported":false},
+  {"split":"calibration","question":"谁负责回收 PV 卷？","heading":"Kubernetes / StatefulSet","snippet":"StatefulSet 为 Pod 提供稳定的唯一网络标识。","supported":false},
+  {"split":"heldout","question":"何时升级工单？","heading":"AX-100 / 何时升级工单","snippet":"仍无法获取 IP 地址时，提交工单并附上故障码、MAC 地址和链路检查结果。","supported":true},
+  {"split":"heldout","question":"Pod 能不能开始接收流量，应该配置哪种探针？","heading":"Kubernetes / 探针 / 就绪探针","snippet":"就绪探针检查容器是否准备好接受流量。","supported":true},
+  {"split":"heldout","question":"网关一直拿不到地址怎么办？","heading":"AX-100 / E17 联网故障","snippet":"确认网线两端已插紧，再查看交换机端口的链路指示灯。","supported":true},
+  {"split":"heldout","question":"谁来核查 DHCP 存量？","heading":"AX-100 / E17 联网故障 / 链路正常时","snippet":"请现场网络管理员检查 DHCP 地址池。","supported":true},
+  {"split":"heldout","question":"路由器忘记密码怎么恢复？","heading":"AX-100 / E17 联网故障","snippet":"确认网线两端已插紧，再查看交换机端口的链路指示灯。","supported":false},
+  {"split":"heldout","question":"现场维修费用能走报销吗？","heading":"AX-100 / 何时升级工单","snippet":"仍无法获取 IP 地址时，提交工单并附上故障码、MAC 地址和链路检查结果。","supported":false},
+  {"split":"heldout","question":"工单多久会有人回复？","heading":"AX-100 / 何时升级工单","snippet":"仍无法获取 IP 地址时，提交工单并附上故障码、MAC 地址和链路检查结果。","supported":false},
+  {"split":"heldout","question":"家用路由器网口速率是多少？","heading":"AX-100 / E17 联网故障","snippet":"确认网线两端已插紧，再查看交换机端口的链路指示灯。","supported":false}
+]

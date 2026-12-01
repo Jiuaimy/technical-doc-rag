@@ -1,0 +1,17 @@
+[
+  {"question":"ConfigMap 和应用程序代码是什么关系？", "gold":[{"path":"content/zh-cn/docs/concepts/configuration/configmap.md", "anchor":"配置数据和应用程序代码分开"}]},
+  {"question":"存活探针失败时，Kubernetes 会对容器做什么？", "gold":[{"path":"content/zh-cn/docs/concepts/workloads/pods/probes.md", "anchor":"决定何时重启容器"}]},
+  {"question":"Pod 能不能开始接收流量，应该配置哪种探针？", "gold":[{"path":"content/zh-cn/docs/concepts/workloads/pods/probes.md", "anchor":"决定容器何时准备好接受流量"}]},
+  {"question":"StatefulSet 提供什么类型的网络标识？", "gold":[{"path":"content/zh-cn/docs/concepts/workloads/controllers/statefulset.md", "anchor":"稳定的、唯一的网络标识符"}]},
+  {"question":"ClusterIP Service 能在集群外直接访问吗？", "gold":[{"path":"content/zh-cn/docs/concepts/services-networking/service.md", "anchor":"只能够在集群内部访问"}]},
+  {"question":"PV 的 Retain 回收策略会怎么处理旧的存储卷？", "gold":[{"path":"content/zh-cn/docs/concepts/storage/persistent-volumes.md", "anchor":"使得用户可以手动回收资源"}]},
+  {"question":"怎样确保每个符合条件的节点上运行一个日志收集 Pod？", "gold":[{"path":"content/zh-cn/docs/concepts/workloads/controllers/daemonset.md", "anchor":"所有符合条件的节点都运行该 Pod 的一个副本"}]},
+  {"question":"CronJob 具体是怎么启动 Job 的？", "gold":[{"path":"content/zh-cn/docs/concepts/workloads/controllers/cron-jobs.md", "anchor":"基于时隔重复调度"}]},
+  {"question":"给 Pod 设置 Toleration 后，对有对应污点的节点有什么影响？", "gold":[{"path":"content/zh-cn/docs/concepts/scheduling-eviction/taint-and-toleration.md", "anchor":"容忍度允许调度器调度带有对应污点的 Pod"}]},
+  {"question":"HorizontalPodAutoscaler 可以参考平均 CPU 指标调整副本数吗？", "gold":[{"path":"content/zh-cn/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md", "anchor":"平均 CPU 利用率、平均内存利用率"}]},
+  {"question":"如果集群网络插件不支持 NetworkPolicy，还能让网络策略生效吗？", "gold":[{"path":"content/zh-cn/docs/concepts/services-networking/network-policies.md", "anchor":"必须使用支持 NetworkPolicy 的网络解决方案"}]},
+  {"question":"PDB 对计划内的驱逐会约束什么？", "gold":[{"path":"content/zh-cn/docs/concepts/workloads/pods/disruptions.md", "anchor":"因自愿干扰导致的多副本应用中发生宕机的 Pod 数量"}]},
+  {"question":"公司年度绩效申诉一般几天处理？", "gold":[]},
+  {"question":"如何申请住房公积金贷款？", "gold":[]},
+  {"question":"机场天气预报说会下雨吗？", "gold":[]}
+]

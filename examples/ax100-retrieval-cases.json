@@ -1,0 +1,10 @@
+[
+  {"question": "E17 联网故障怎么处理？", "gold_ordinals": [1, 2], "question_type": "fault_code"},
+  {"question": "网关一直拿不到地址怎么办", "gold_ordinals": [1, 2], "question_type": "paraphrase"},
+  {"question": "何时升级工单？", "gold_ordinals": [3], "question_type": "policy"},
+  {"question": "工单要附哪些信息？", "gold_ordinals": [3], "question_type": "paraphrase"},
+  {"question": "谁来检查 DHCP 地址池？", "gold_ordinals": [2], "question_type": "single_fact"},
+  {"question": "财务报销额度", "gold_ordinals": [], "question_type": "unanswerable"},
+  {"question": "现场维修费用能走报销吗？", "gold_ordinals": [], "question_type": "unanswerable"},
+  {"question": "路由器忘记密码怎么恢复？", "gold_ordinals": [], "question_type": "unanswerable"}
+]

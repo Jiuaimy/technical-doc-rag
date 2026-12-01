@@ -1,0 +1,8 @@
+[
+  {"topic":"ClusterIP 是哪种 Service？", "follow_up":"那能在集群外访问吗？", "gold_question":"ClusterIP Service 能在集群外直接访问吗？"},
+  {"topic":"StatefulSet 用于哪些应用？", "follow_up":"那网络标识呢？", "gold_question":"StatefulSet 提供什么类型的网络标识？"},
+  {"topic":"DaemonSet 适合运行什么？", "follow_up":"那符合条件的每个节点上都会有一个副本吗？", "gold_question":"怎样确保每个符合条件的节点上运行一个日志收集 Pod？"},
+  {"topic":"CronJob 是什么？", "follow_up":"那什么时候启动任务呢？", "gold_question":"CronJob 具体是怎么启动 Job 的？"},
+  {"topic":"NetworkPolicy 能限制应用流量吗？", "follow_up":"那网络插件也必须支持吗？", "gold_question":"如果集群网络插件不支持 NetworkPolicy，还能让网络策略生效吗？"},
+  {"topic":"存活探针有什么作用？", "follow_up":"那失败时会怎样？", "gold_question":"存活探针失败时，Kubernetes 会对容器做什么？"}
+]

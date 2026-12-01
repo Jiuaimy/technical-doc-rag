@@ -1,0 +1,29 @@
+name: knowforge-model
+
+services:
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:535b0b2eb8e184668698ebe8204f86ed5e57825965fc5b81b9992c556822e6b9
+    command:
+      - --hf-repo
+      - Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
+      - --alias
+      - knowforge-local
+      - --ctx-size
+      - "4096"
+      - --parallel
+      - "1"
+      - --threads
+      - "4"
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8080"
+    environment:
+      LLAMA_CACHE: /models
+    ports:
+      - "127.0.0.1:18081:8080"
+    volumes:
+      - model_cache:/models
+
+volumes:
+  model_cache:

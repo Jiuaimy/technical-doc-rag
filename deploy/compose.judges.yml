@@ -1,0 +1,18 @@
+name: knowforge-judges
+
+x-judge: &judge
+  image: ghcr.io/ggml-org/llama.cpp:server@sha256:535b0b2eb8e184668698ebe8204f86ed5e57825965fc5b81b9992c556822e6b9
+  volumes:
+    - ../.models/judges:/models:ro
+
+services:
+  qwen:
+    <<: *judge
+    command: ["--model", "/models/Qwen3-0.6B-Q8_0.gguf", "--alias", "judge-qwen3", "--ctx-size", "2048", "--parallel", "1", "--threads", "4", "--reasoning", "off", "--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "127.0.0.1:18082:8080"
+  granite:
+    <<: *judge
+    command: ["--model", "/models/granite-3.3-2b-instruct-Q4_K_M.gguf", "--alias", "judge-granite", "--ctx-size", "2048", "--parallel", "1", "--threads", "4", "--reasoning", "off", "--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "127.0.0.1:18083:8080"

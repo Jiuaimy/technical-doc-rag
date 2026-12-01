@@ -1,0 +1,23 @@
+import pytest
+
+from app.retrieval.fusion import reciprocal_rank_fusion
+
+
+def test_shared_hit_moves_up_and_keeps_both_ranks() -> None:
+    keyword = [{"chunk_id": 3, "score": 0.9}, {"chunk_id": 2, "score": 0.4}]
+    vector = [{"chunk_id": 1, "score": 0.7}, {"chunk_id": 2, "score": 0.5}]
+
+    hits = reciprocal_rank_fusion(keyword, vector)
+
+    assert [hit["chunk_id"] for hit in hits] == [2, 1, 3]
+    assert hits[0]["keyword_rank"] == hits[0]["vector_rank"] == 2
+    assert hits[0]["score"] == pytest.approx(2 / 62)
+    assert hits[1]["keyword_rank"] is None
+
+
+def test_one_empty_channel_preserves_surviving_order() -> None:
+    hits = reciprocal_rank_fusion([], [{"chunk_id": 3}, {"chunk_id": 1}])
+
+    assert [hit["chunk_id"] for hit in hits] == [3, 1]
+    assert [hit["vector_rank"] for hit in hits] == [1, 2]
+    assert reciprocal_rank_fusion([], []) == []
