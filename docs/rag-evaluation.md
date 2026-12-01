@@ -1,4 +1,4 @@
-# KnowForge RAG 验收与评测
+# technical-doc-rag 验收与评测
 
 默认工作台的验收范围是 PDF/DOCX 摄取、文档分块与来源元数据、向量索引、BM25 + 向量混合检索、BGE 重排、基于检索内容的问答、来源引用、FastAPI 和离线评测。
 

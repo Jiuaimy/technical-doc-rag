@@ -1,6 +1,6 @@
-# KnowForge
+# technical-doc-rag
 
-KnowForge 是一个本地运行的 RAG 知识库。上传并发布 PDF 或 DOCX 后，系统按段落和标题切分正文，把片段、来源和向量存入 PostgreSQL/pgvector。问答走 BM25 与向量召回、RRF 融合和 BGE 重排。本地 Qwen 选择原文证据，服务端核对引用及访问权限后返回答案，资料不足时拒答。
+technical-doc-rag 是一个本地运行的技术文档检索与问答系统。上传并发布 PDF 或 DOCX 后，系统按段落和标题切分正文，把片段、来源和向量存入 PostgreSQL/pgvector。问答走 BM25 与向量召回、RRF 融合和 BGE 重排。本地 Qwen 选择原文证据，服务端核对引用及访问权限后返回答案，资料不足时拒答。
 
 ## 启动和演示
 
