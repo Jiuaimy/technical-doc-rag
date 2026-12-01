@@ -8,6 +8,7 @@ from sqlalchemy import text
 from ..auth.session import LOCAL_USERNAME, PASSWORD_HASH
 from ..db.session import create_database_engine
 from .markdown import split_markdown
+from .version_samples import VERSION_SAMPLES
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 DEMO_PASSWORD = "KnowForge-demo!2026"
@@ -89,16 +90,19 @@ async def seed() -> None:
 
             for sample in ("multihop/device-ownership.md", "multihop/team-processes.md",
                            "source-conflict/inventory-a.md", "source-conflict/inventory-b.md",
-                           "source-conflict/entry-a.md", "source-conflict/entry-b.md"):
+                           "source-conflict/entry-a.md", "source-conflict/entry-b.md", *VERSION_SAMPLES):
                 source = EXAMPLES / sample
                 raw = source.read_bytes()
                 title, sections = split_markdown(raw.decode("utf-8"), source.stem)
+                series, version, effective = VERSION_SAMPLES.get(sample, (None, None, None))
                 demo_id = await connection.scalar(text("""
-                    INSERT INTO documents (tenant_id, title, content_hash, dedupe_scope, owner_dept, initial_classification, source_name)
-                    VALUES (:tenant, :title, :hash, :scope, 'support', 'public', :name)
+                    INSERT INTO documents (tenant_id, title, content_hash, dedupe_scope, owner_dept, initial_classification, source_name,
+                        series_key, version, effective_at)
+                    VALUES (:tenant, :title, :hash, :scope, 'support', 'public', :name, :series, :version, :effective)
                     ON CONFLICT (tenant_id, dedupe_scope, content_hash) DO NOTHING RETURNING id
                 """), {"tenant": tenant_id, "title": title, "hash": sha256(raw).hexdigest(),
-                        "scope": f"demo-{source.parent.name}", "name": source.name})
+                        "scope": f"demo-{source.parent.name}", "name": source.name,
+                        "series": series, "version": version, "effective": effective})
                 if demo_id is not None:
                     await connection.execute(text("""
                         INSERT INTO chunks (document_id, ordinal, heading_path, content, classification)

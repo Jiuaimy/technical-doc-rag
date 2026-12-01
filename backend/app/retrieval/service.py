@@ -21,6 +21,7 @@ DEMO_TENANT_ID = 1
 SOURCE_CANDIDATES = 40
 RERANK_DEPTH = 24
 RERANK_TIMEOUT = 5.0
+BM25_RRF_WEIGHT = 2.0
 
 
 class EmbeddingUnavailable(RuntimeError):
@@ -105,6 +106,7 @@ async def retrieve_hits(
         [hit for hit in keyword_hits if hit["chunk_id"] in permitted],
         [hit for hit in vector_hits if hit["chunk_id"] in permitted],
         RERANK_DEPTH,
+        keyword_weight=BM25_RRF_WEIGHT if lexical == "bm25" else 1.0,
     )
     timings["prefilter_fusion"] = round((perf_counter() - started) * 1000)
     if not candidates:

@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from ..auth.session import Principal
-from ..authz.chunks import verified_evidence
+from ..authz.chunks import VersionMetadataMissing, verified_evidence
 from ..llm.gateway import InvalidSelection, ModelUnavailable, select_evidence
 from ..retrieval.reranker import RerankerUnavailable
 from ..retrieval.service import RERANK_DEPTH, EmbeddingUnavailable, rerank_retrieved, retrieve_hits
@@ -234,6 +234,8 @@ async def execute_plan(
                                           "candidate_count": process.candidates, "chunk_ids": [item.chunk_id for item in matches]},
                       HopProgress(outcome=outcome))
         yield outcome
+    except VersionMetadataMissing:
+        yield Outcome(refusal="version_information_missing")
     except LoopStopped as error:
         refusal = "hop_repeated_lookup" if error.reason == "repeated_action" else "hop_budget_exceeded"
         yield Outcome(partial=first, refusal=refusal)

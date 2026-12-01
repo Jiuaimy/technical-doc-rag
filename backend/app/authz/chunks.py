@@ -1,8 +1,10 @@
 from collections.abc import Sequence
 from json import dumps
+import re
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
+from ..retrieval.version_scope import visible_query
 
 
 VISIBLE_CHUNKS = """
@@ -33,20 +35,37 @@ VISIBLE_CHUNKS = """
                 EXISTS (SELECT 1 FROM applicable_acl AS a WHERE a.chunk_id = c.id AND a.effect = 'allow')
             )
     ), dated_documents AS (
-        SELECT d.* FROM documents AS d WHERE d.tenant_id = :tenant_id AND d.status = 'active'
+        SELECT d.* FROM documents AS d WHERE d.tenant_id = :tenant_id
+            AND (d.status = 'active' OR (CAST(:requested_version AS text) IS NOT NULL AND d.status = 'archived'))
             AND (d.effective_at IS NULL OR d.effective_at <= CAST((statement_timestamp() AT TIME ZONE 'UTC') AS date))
-            AND (d.expire_at IS NULL OR d.expire_at > CAST((statement_timestamp() AT TIME ZONE 'UTC') AS date))
+            AND (CAST(:requested_version AS text) IS NOT NULL OR d.expire_at IS NULL OR d.expire_at > CAST((statement_timestamp() AT TIME ZONE 'UTC') AS date))
     ), current_series AS (
         SELECT DISTINCT ON (dedupe_scope, series_key) id
         FROM dated_documents WHERE series_key IS NOT NULL
         ORDER BY dedupe_scope, series_key, effective_at DESC
     ), current_documents AS (
         SELECT d.* FROM dated_documents AS d
-        WHERE d.series_key IS NULL OR d.id IN (SELECT id FROM current_series)
+        WHERE (CAST(:requested_series AS text) IS NULL OR d.series_key = :requested_series)
+          AND CASE WHEN CAST(:requested_version AS text) IS NOT NULL
+              THEN lower(d.version) = lower(:requested_version) AND d.series_key IS NOT NULL
+              ELSE (d.series_key IS NULL OR d.id IN (SELECT id FROM current_series)) END
+          AND NOT EXISTS (
+              SELECT 1 FROM dated_documents conflict
+              WHERE d.series_key IS NOT NULL AND conflict.series_key = d.series_key
+                AND ((conflict.effective_at = d.effective_at AND conflict.version IS DISTINCT FROM d.version)
+                     OR (CAST(:requested_version AS text) IS NOT NULL AND lower(conflict.version) = lower(d.version)
+                         AND conflict.effective_at IS DISTINCT FROM d.effective_at)
+                     OR (CAST(:requested_version AS text) IS NULL AND conflict.id IN (SELECT id FROM current_series)
+                         AND (conflict.version, conflict.effective_at) IS DISTINCT FROM (d.version, d.effective_at)))
+          )
     ), visible_chunks AS (
         SELECT c.*, d.source_uri FROM permitted_chunks AS c JOIN current_documents AS d ON d.id = c.document_id
     )
 """
+
+
+class VersionMetadataMissing(ValueError):
+    pass
 
 
 async def visible_chunk_ids(
@@ -56,7 +75,7 @@ async def visible_chunk_ids(
         return set()
     async with engine.connect() as connection:
         result = await connection.execute(
-            text(f"WITH {VISIBLE_CHUNKS} SELECT id FROM visible_chunks WHERE id = ANY(:chunk_ids)"),
+            visible_query(f"WITH {VISIBLE_CHUNKS} SELECT id FROM visible_chunks WHERE id = ANY(:chunk_ids)"),
             {"tenant_id": tenant_id, "user_id": user_id, "chunk_ids": list(chunk_ids)},
         )
         return set(result.scalars())
@@ -67,7 +86,7 @@ async def verified_evidence(
     required_quotes: Sequence[tuple[int, str]] = (),
 ) -> tuple[set[int], list[dict], dict[int, int]]:
     async with engine.connect() as connection:
-        rows = (await connection.execute(text(f"""
+        rows = (await connection.execute(visible_query(f"""
             WITH {VISIBLE_CHUNKS}, quoted AS (
                 SELECT chunk_id, snippet FROM jsonb_to_recordset(CAST(:quotes AS jsonb)) AS q(chunk_id bigint, snippet text)
             )
@@ -86,6 +105,8 @@ async def verified_evidence(
                "quotes": dumps([{"chunk_id": key, "snippet": quote} for key, quote in required_quotes])})).mappings().all()
     if same_classification and len({level for row in rows for level in row["classifications"]}) > 1:
         return set(), [], {}
+    if any(re.fullmatch(r"[vV]\d+(?:\.\d+)*", row["version"] or "") and not row["series_key"] for row in rows):
+        raise VersionMetadataMissing("Version-labelled evidence has no explicit document series")
     versions = [
         {"document_id": row["document_id"], "version": row["version"], "effective_at": row["effective_at"].isoformat(),
          "has_previous": row["has_previous"]}

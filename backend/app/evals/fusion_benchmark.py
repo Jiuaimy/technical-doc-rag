@@ -9,6 +9,7 @@ from time import perf_counter
 from sqlalchemy import text
 
 from ..authz.chunks import VISIBLE_CHUNKS
+from ..retrieval.version_scope import visible_query
 from ..db.session import create_database_engine
 from ..harness.answer import candidate_sentences, relevant_citations, selection_inputs, verified_citations
 from ..ingestion.embedder import MODEL_NAME, embed_query
@@ -135,7 +136,7 @@ async def run_benchmark(answer_cutoffs=False, answer_ranking="rrf"):
                 ("support", support, fixture.tenant_id, fixture.user_ids["staff"]),
             ):
                 cases = loads(data)
-                visible = (await connection.execute(text(f"""
+                visible = (await connection.execute(visible_query(f"""
                     WITH {VISIBLE_CHUNKS}
                     SELECT id AS chunk_id, document_id, ordinal, content, heading_path, page, source_uri
                     FROM visible_chunks WHERE classification = 'public'

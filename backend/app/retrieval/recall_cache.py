@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from .hybrid import LexicalMode
+from .version_scope import CURRENT_SCOPE
 
 CACHE_TTL = 600
 CACHE_LIMIT = 128
@@ -32,7 +33,9 @@ async def recall_stamp(connection: AsyncConnection, tenant_id: int) -> Stamp:
 def recall_key(
     engine: AsyncEngine, tenant_id: int, user_id: int, stamp: Stamp, query: str, classification: str | None, depth: int, lexical: LexicalMode,
 ) -> Key:
-    return engine, tenant_id, user_id, stamp, blake2b(query.encode(), digest_size=32).digest(), classification, depth, lexical
+    scope = CURRENT_SCOPE.get()
+    scoped_query = repr((query, scope.series, scope.version)).encode()
+    return engine, tenant_id, user_id, stamp, blake2b(scoped_query, digest_size=32).digest(), classification, depth, lexical
 
 
 def get_channels(key: Key) -> Channels | None:

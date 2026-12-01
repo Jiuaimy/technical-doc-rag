@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from ..llm.gateway import estimated_cost
 
-HARNESS_VERSION = "0.27.1"
+HARNESS_VERSION = "0.28.0"
 MAX_RESUMES = 2
 RunStatus = Literal["running", "waiting_approval", "succeeded", "refused", "failed"]
 

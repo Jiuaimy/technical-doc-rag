@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.exc import SQLAlchemyError
 
 from ..auth.session import AuthenticatedUser, KnowledgeUser, Principal
-from ..authz.chunks import verified_evidence
+from ..authz.chunks import VersionMetadataMissing, verified_evidence
 from ..harness.approvals import request_approval
 from ..harness.checkpoints import Checkpoint, PendingRun, checkpoint_target, claim_checkpoint, execution_lock, latest_checkpoint
 from ..harness.conflicts import SourceResolution, choose_priority_source
@@ -27,6 +27,7 @@ from ..harness.workflow import EvidenceContext, stream_evidence, stream_single
 from ..llm.gateway import ModelUnavailable
 from ..retrieval.query_rewrite import resolve_question
 from ..retrieval.service import EmbeddingUnavailable
+from ..retrieval.version_scope import resolve_version_scope, version_scope
 
 router = APIRouter(prefix="/api/v1", tags=["knowledge chat"])
 extensions_router = APIRouter(prefix="/api/v1", tags=["agent extensions"])
@@ -46,6 +47,7 @@ HOP_REFUSALS = {
 REFUSALS = {
     "source_conflict": ("source_conflict", "当前可见的资料对同一规则给出了不一致的规定。请核对下方原文并确认应采用的资料。"),
     "relevance_unavailable": ("relevance_unavailable", "引用暂时无法核验，请稍后重试。"),
+    "version_information_missing": ("version_information_missing", "未找到版本信息明确且可访问的文档，请核对文档系列、版本和生效日期。"),
     **{key: ("multi_hop_incomplete", message) for key, message in HOP_REFUSALS.items()},
 }
 MISSING_EVIDENCE = ("no_enough_evidence", "当前知识库未找到足够相关的证据。")
@@ -56,6 +58,8 @@ class Question(BaseModel):
     session_id: UUID = Field(default_factory=uuid4)
     top_k: int = Field(default=5, ge=1, le=5)
     action: Literal["create_ticket_draft"] | None = None
+    document_series: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9-]{0,49}$")
+    document_version: str | None = Field(default=None, min_length=1, max_length=50)
 
     @field_validator("question", mode="before")
     @classmethod
@@ -74,6 +78,10 @@ async def chat(body: Question, request: Request, user: KnowledgeUser) -> Streami
     extensions = request.app.state.agent_extensions
     if body.action and not extensions:
         raise HTTPException(422, "当前版本只支持知识库问答。")
+    try:
+        resolve_version_scope(body.question, body.document_series, body.document_version)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
     try:
         run_id = await start_run(engine, user.tenant_id, body.session_id, user.id)
     except (SQLAlchemyError, OSError) as error:
@@ -102,12 +110,14 @@ def chat_response(engine, user: Principal, run_id: int, initial: Question | None
                     else:
                         yield event("run_error", {"message": "检查点已变化或续跑次数已用完，请刷新轨迹。"})
                     return
-                body = Question(question=checkpoint.question, session_id=checkpoint.session_id, top_k=checkpoint.top_k, action=checkpoint.action)
+                body = Question(question=checkpoint.question, session_id=checkpoint.session_id, top_k=checkpoint.top_k, action=checkpoint.action,
+                                document_series=checkpoint.document_series, document_version=checkpoint.document_version)
             else:
                 assert initial is not None
                 body = initial
                 context = await load_context(engine, user.tenant_id, user.id, body.session_id) if extensions else TopicContext(question=body.question)
-                checkpoint = Checkpoint(question=body.question, session_id=body.session_id, top_k=body.top_k, action=body.action, prior_context=context)
+                checkpoint = Checkpoint(question=body.question, session_id=body.session_id, top_k=body.top_k, action=body.action,
+                                        prior_context=context, document_series=body.document_series, document_version=body.document_version)
                 if not extensions:
                     checkpoint = checkpoint.model_copy(update={"search_query": body.question, "context": context, "prior_context": None})
                 step = await append_step(engine, run_id, "run_intake", {}, snapshot=checkpoint.model_dump(mode="json"))
@@ -142,6 +152,9 @@ def chat_response(engine, user: Principal, run_id: int, initial: Question | None
                     )
                     yield event("harness_step", step.model_dump(), step.seq)
             question = checkpoint.search_query
+            lease.enter_context(version_scope(resolve_version_scope(
+                checkpoint.question, checkpoint.document_series, checkpoint.document_version,
+            )))
             plan = checkpoint.plan
             if question is None:
                 payload = {
@@ -182,11 +195,15 @@ def chat_response(engine, user: Principal, run_id: int, initial: Question | None
             source_resolution = None
             cited_ids = {citation.chunk_id for citation in (*citations, *partial_citations)}
             if cited_ids:
-                verified_ids, notes, priorities = await verified_evidence(
-                    engine, user.tenant_id, user.id, list(cited_ids),
-                    same_classification=bool((plan and plan.route == "owner_process") or (not plan and citations)),
-                    required_quotes=[(citation.chunk_id, citation.snippet) for citation in (*citations, *partial_citations)],
-                )
+                try:
+                    verified_ids, notes, priorities = await verified_evidence(
+                        engine, user.tenant_id, user.id, list(cited_ids),
+                        same_classification=bool((plan and plan.route == "owner_process") or (not plan and citations)),
+                        required_quotes=[(citation.chunk_id, citation.snippet) for citation in (*citations, *partial_citations)],
+                    )
+                except VersionMetadataMissing:
+                    verified_ids, notes, priorities = set(), [], {}
+                    selection_reason = "version_information_missing"
                 if cited_ids == verified_ids:
                     version_notes = notes
                     if can_compare_priorities and (chosen := choose_priority_source(question, partial_citations, priorities)):
@@ -199,7 +216,8 @@ def chat_response(engine, user: Principal, run_id: int, initial: Question | None
                 else:
                     citations = []
                     partial_citations = []
-                    selection_reason = "authorization_changed"
+                    if selection_reason != "version_information_missing":
+                        selection_reason = "authorization_changed"
                     comparison_input = None
             if plan:
                 citations = [item.model_copy(update={"cmark": f"c{index}"}) for index, item in enumerate(citations, 1)]

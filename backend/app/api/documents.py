@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from ..auth.session import KnowledgeUser, Principal
 from ..authz.chunks import VISIBLE_CHUNKS
+from ..retrieval.version_scope import visible_query
 from ..ingestion.uploads import Classification, enqueue_uploads, read_uploads
 
 router = APIRouter(prefix="/api/v1", tags=["documents"])
@@ -107,7 +108,7 @@ async def list_documents(
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> DocumentPage:
     async with request.app.state.engine.connect() as connection:
-        result = await connection.execute(text(f"""
+        result = await connection.execute(visible_query(f"""
             WITH {VISIBLE_CHUNKS}, visible_counts AS (
                 SELECT document_id, count(*) AS chunk_count FROM visible_chunks GROUP BY document_id
             ), eligible AS (
@@ -222,7 +223,7 @@ async def retry_ingest(document_id: DocumentId, request: Request, user: Manager)
 async def list_chunks(document_id: DocumentId, request: Request, response: Response, user: Manager) -> list[dict]:
     async with request.app.state.engine.begin() as connection:
         await lock_managed_document(connection, document_id, user)
-        result = await connection.execute(text(f"""
+        result = await connection.execute(visible_query(f"""
             WITH {VISIBLE_CHUNKS}
             SELECT c.id, c.ordinal, c.heading_path, c.classification
             FROM permitted_chunks AS c WHERE c.document_id = :document_id ORDER BY c.ordinal
@@ -240,7 +241,7 @@ async def update_chunk_acl(
         raise HTTPException(422, "到期时间必须包含时区并晚于当前时间。")
     async with request.app.state.engine.begin() as connection:
         await lock_managed_document(connection, document_id, user)
-        permitted = await connection.scalar(text(f"""
+        permitted = await connection.scalar(visible_query(f"""
             WITH {VISIBLE_CHUNKS} SELECT id FROM permitted_chunks WHERE id = :chunk_id AND document_id = :document_id
         """), {**scope_for(user), "chunk_id": chunk_id, "document_id": document_id})
         if permitted is None:

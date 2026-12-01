@@ -23,6 +23,8 @@ class Checkpoint(BaseModel):
     context: TopicContext | None = None
     progress: HopProgress | None = None
     single: SingleProgress | None = None
+    document_series: str | None = None
+    document_version: str | None = None
 
 
 class PendingRun(BaseModel):

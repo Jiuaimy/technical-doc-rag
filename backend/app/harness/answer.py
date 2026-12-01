@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from ..auth.session import Principal
 from ..authz.chunks import VISIBLE_CHUNKS
+from ..retrieval.version_scope import visible_query
 from ..ingestion.table_lines import MARKDOWN_TABLE_LINE, TABLE_SEPARATOR
 from ..llm.gateway import EvidenceSelection, InvalidSelection
 from ..retrieval.bm25 import tokens
@@ -44,7 +45,7 @@ async def authorized_citations(engine: AsyncEngine, user: Principal, citations: 
     if not citations:
         return {}
     async with engine.connect() as connection:
-        rows = (await connection.execute(text(f"""
+        rows = (await connection.execute(visible_query(f"""
             WITH {VISIBLE_CHUNKS} SELECT id, content, classification FROM visible_chunks WHERE id = ANY(:ids)
         """), {"tenant_id": user.tenant_id, "user_id": user.id, "ids": list({item.chunk_id for item in citations})})).all()
     current = {row.id: row for row in rows}

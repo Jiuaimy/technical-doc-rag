@@ -255,8 +255,21 @@ async def evaluate_local_rag(url: str, top_k: int) -> dict:
             for case in cases:
                 result, first_ms, elapsed_ms = await read_answer(client, case["question"], str(uuid4()), top_k)
                 checks = grade_answer(case, result, fixture)
+                response = await client.get(f"/api/v1/agent-runs/{result['run_id']}/trace")
+                response.raise_for_status()
+                trace = response.json()
+                steps = trace["steps"]
+                checks["ordered_trace"] = bool(steps) and [step["seq"] for step in steps] == list(range(1, len(steps) + 1))
+                checks["trace_status"] = trace["status"] == ("succeeded" if case["expect"] == "answer" else "refused")
+                checks["normal_execution"] = all(step["step_type"] != "error" and step["details"].get("decision") not in {
+                    "relevance_unavailable", "authorization_changed",
+                } for step in steps)
                 entry = {"id": case["id"], "type": case["type"], "expected": case["expect"], "passed": all(checks.values()), "checks": checks,
-                         "run_id": result["run_id"], "first_event_ms": first_ms, "answer_ms": elapsed_ms}
+                         "run_id": result["run_id"], "first_event_ms": first_ms, "answer_ms": elapsed_ms,
+                         "harness_version": trace["harness_version"],
+                         "tokens": {name: sum(step["details"].get(name) or 0 for step in steps)
+                                    for name in ("prompt_tokens", "completion_tokens")},
+                         "evidence": {key: result.get(key) for key in ("answer", "citations", "version_notes", "refusal")}}
                 rows.append(entry)
                 print(f"{'PASS' if entry['passed'] else 'FAIL'} {case['id']}", flush=True)
             await client.post("/api/v1/auth/logout")

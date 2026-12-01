@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 from sqlalchemy import text
 
 from ..authz.chunks import VISIBLE_CHUNKS
+from ..retrieval.version_scope import visible_query
 from ..db.session import create_database_engine
 from ..ingestion.kubernetes_corpus import REVISION
 from ..ingestion.seed_demo import DEMO_PASSWORD
@@ -77,7 +78,7 @@ def resolve_reference(reference: Reference, sources) -> dict:
 
 async def read_snapshot(connection):
     identity, corpus = await public_corpus_scope(connection)
-    result = await connection.execute(text(f"""
+    result = await connection.execute(visible_query(f"""
         WITH {VISIBLE_CHUNKS}
         SELECT id AS chunk_id, document_id, ordinal, heading_path, content, classification, source_uri
         FROM visible_chunks WHERE classification = 'public' AND source_uri LIKE :prefix

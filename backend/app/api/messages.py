@@ -9,6 +9,7 @@ from sqlalchemy import text
 
 from ..auth.session import KnowledgeUser, PlatformAdmin, Principal
 from ..authz.chunks import VISIBLE_CHUNKS
+from ..retrieval.version_scope import visible_query
 from ..harness.answer import Citation
 from ..harness.conflicts import SourceResolution
 
@@ -99,7 +100,7 @@ async def conversation_messages(
         ids = {citation["chunk_id"] for _, cited, partial in loaded for citation in (*cited, *partial)}
         visible = {}
         if ids:
-            visible = dict((await connection.execute(text(f"""
+            visible = dict((await connection.execute(visible_query(f"""
                 WITH {VISIBLE_CHUNKS} SELECT id, content FROM visible_chunks WHERE id = ANY(:ids)
             """), {**scope(user), "ids": list(ids)})).all())
     items = []

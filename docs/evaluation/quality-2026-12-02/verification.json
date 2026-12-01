@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-02",
+  "base_commit": "8e5539d1c22b53d7b1d772ea54898849443567e1",
+  "working_tree_changes_uncommitted": true,
+  "components": {
+    "command": "uv run --locked python -m deploy.ci components --output-dir .corpus/quality-audit/final-components",
+    "exit_code": 0,
+    "tests": 147,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pytest_seconds": 48.64,
+    "typescript": "passed",
+    "vite_build": "passed",
+    "npm_audit_vulnerabilities": 0
+  },
+  "contract": {
+    "command": "uv run --locked python -m deploy.ci contract --output-dir .corpus/quality-audit/final-contract",
+    "exit_code": 0,
+    "passed": 6,
+    "total": 6,
+    "kfd_current": "V2 / green steady",
+    "harness_version": "0.28.0"
+  },
+  "retrieval": {
+    "reports": [
+      "retrieval-baseline.json",
+      "retrieval-weight2.json",
+      "retrieval-weight4.json"
+    ],
+    "status": "complete",
+    "same_dataset_and_corpus_hashes": true,
+    "questions": 15,
+    "answerable": 12,
+    "out_of_domain": 3,
+    "repeats_per_question_and_method": 3,
+    "major_variable": "BM25 RRF weight only",
+    "selected_weight": 2,
+    "raw_aggregates_recomputed": true
+  },
+  "hosted_actions": {
+    "observed_run_id": 46742337069,
+    "url": "https://github.com/Jiuaimy/technical-doc-rag/actions/runs/46742337069",
+    "commit": "8e5539d1c22b53d7b1d772ea54898849443567e1",
+    "components": "success",
+    "contract": "failure",
+    "new_remote_run_triggered": false
+  },
+  "local_environment": "Windows / PowerShell / local CPU / disposable Docker CI dependencies",
+  "git_commit_push_deploy_performed": false
+}

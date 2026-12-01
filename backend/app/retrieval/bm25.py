@@ -7,6 +7,7 @@ from sqlalchemy.engine import RowMapping
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from ..authz.chunks import VISIBLE_CHUNKS
+from ..retrieval.version_scope import visible_query
 
 K1 = 1.2
 B = 0.75
@@ -52,7 +53,7 @@ BM25_TOP = """
            c.source_uri, c.classification, r.score
     FROM ranked AS r JOIN visible_chunks AS c ON c.id = r.id ORDER BY r.score DESC, c.id
 """
-BM25_QUERY = text(f"WITH {VISIBLE_CHUNKS}, {BM25_SCORING} {BM25_TOP}")
+BM25_QUERY = visible_query(f"WITH {VISIBLE_CHUNKS}, {BM25_SCORING} {BM25_TOP}")
 
 
 async def search_bm25(

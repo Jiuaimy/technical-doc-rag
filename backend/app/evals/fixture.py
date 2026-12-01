@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from ..auth.session import PASSWORD_HASH
 from ..ingestion.markdown import split_markdown
 from ..ingestion.seed_demo import DEMO_PASSWORD
+from ..ingestion.version_samples import VERSION_SAMPLES
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "examples"
@@ -27,7 +28,7 @@ class Fixture:
 def fixture_sections():
     files = ("ax100-troubleshooting.md", "ax100-support-internal.md", "multihop/device-ownership.md", "multihop/team-processes.md",
              "versions/kfd-742-v1.md", "versions/kfd-742-v2.md", "versions/kfd-742-v3.md")
-    for index, name in enumerate(files):
+    for name in files:
         raw = (EXAMPLES / name).read_bytes()
         title, sections = split_markdown(raw.decode("utf-8"), Path(name).stem)
         chunks = []
@@ -42,10 +43,9 @@ def fixture_sections():
                 headings = ["AX-100 网关现场排障手册", *headings]
             chunks.append({"ordinal": ordinal, "heading_path": headings, "content": section.content,
                            "classification": level})
-        version = f"V{index - 3}" if index >= 4 else None
-        effective = (date(2024, 1, 1), date(2025, 1, 1), date(2099, 1, 1))[index - 4] if version else None
+        series, version, effective = VERSION_SAMPLES.get(name, (None, None, None))
         yield {"title": title, "hash": sha256(raw).hexdigest(), "name": name, "version": version, "effective": effective,
-               "series_key": "kfd-742" if version else None}, chunks
+               "series_key": series}, chunks
 
 
 def public_anchor(anchor: str) -> tuple[dict, dict] | None:

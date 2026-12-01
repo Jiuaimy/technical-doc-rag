@@ -7,6 +7,7 @@ from time import perf_counter
 from sqlalchemy import text
 
 from ..authz.chunks import VISIBLE_CHUNKS
+from ..retrieval.version_scope import visible_query
 from ..db.session import create_database_engine
 from ..ingestion.embedder import MODEL_NAME, embed_query
 from ..ingestion.kubernetes_corpus import REVISION
@@ -67,7 +68,7 @@ async def benchmark() -> None:
             await connection.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"))
             identity, corpus = await public_corpus_scope(connection)
             version = await connection.scalar(text("SELECT extversion FROM pg_extension WHERE extname = 'vector'"))
-            await connection.execute(text(f"""
+            await connection.execute(visible_query(f"""
                 CREATE TEMP TABLE hnsw_corpus ON COMMIT DROP AS
                 WITH {VISIBLE_CHUNKS}
                 SELECT id AS chunk_id, embedding FROM visible_chunks

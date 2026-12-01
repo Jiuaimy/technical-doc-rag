@@ -5,6 +5,7 @@ from sqlalchemy.engine import RowMapping
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from ..authz.chunks import VISIBLE_CHUNKS
+from ..retrieval.version_scope import visible_query
 
 # shortcut: score all tenant chunks until corpus size warrants an indexed candidate filter.
 KEYWORD_MATCHES = """
@@ -27,7 +28,7 @@ async def search_chunks(
     classification: str | None = None,
 ) -> Sequence[RowMapping]:
     result = await connection.execute(
-        text(f"WITH {VISIBLE_CHUNKS}, {KEYWORD_MATCHES} {KEYWORD_TOP}"),
+        visible_query(f"WITH {VISIBLE_CHUNKS}, {KEYWORD_MATCHES} {KEYWORD_TOP}"),
         {"query": query, "tenant_id": tenant_id, "limit": limit, "user_id": user_id, "classification": classification},
     )
     return result.mappings().all()

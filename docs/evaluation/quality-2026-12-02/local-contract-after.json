@@ -1,0 +1,300 @@
+{
+  "schema": 1,
+  "mode": "single_user_rag",
+  "dataset_sha256": "0fe725bcf928d1ff0c7b6cdd1e68e8a11ef411fa3db0267b613a9de7d1eab2e5",
+  "fixture_sha256": "cb1fc10e5d3491d51b2eb6d6699a8a8aad5c6e59585dbe5260d6f916a39983b2",
+  "top_k": 5,
+  "summary": {
+    "passed": 6,
+    "total": 6,
+    "gold_retrieval_coverage": null,
+    "refusal_correct": 2,
+    "refusal_total": 2,
+    "task_contract_passed": 0,
+    "task_terminal_correct": 0,
+    "task_total": 0,
+    "p95_first_event_ms": 24,
+    "p95_answer_ms": 5968,
+    "tokens": {
+      "prompt_tokens": 1236,
+      "completion_tokens": 40
+    }
+  },
+  "cases": [
+    {
+      "id": "e17-fact",
+      "type": "fact",
+      "expected": "answer",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true,
+        "ordered_trace": true,
+        "trace_status": true,
+        "normal_execution": true
+      },
+      "run_id": 1,
+      "first_event_ms": 24,
+      "answer_ms": 5968,
+      "harness_version": "0.28.0",
+      "tokens": {
+        "prompt_tokens": 385,
+        "completion_tokens": 16
+      },
+      "evidence": {
+        "answer": "E17 表示设备未获取 IP 地址。 [c1]\n确认网线两端已插紧，再查看交换机端口的链路指示灯。 [c2]\n记录设备的 MAC 地址和交换机端口编号，请现场网络管理员检查 DHCP 地址池。 [c3]",
+        "citations": [
+          {
+            "cmark": "c1",
+            "chunk_id": 2,
+            "document_id": 1,
+            "ordinal": 1,
+            "heading_path": [
+              "AX-100 网关现场排障手册",
+              "E17 联网故障"
+            ],
+            "snippet": "E17 表示设备未获取 IP 地址。",
+            "page": null,
+            "source_uri": null
+          },
+          {
+            "cmark": "c2",
+            "chunk_id": 2,
+            "document_id": 1,
+            "ordinal": 1,
+            "heading_path": [
+              "AX-100 网关现场排障手册",
+              "E17 联网故障"
+            ],
+            "snippet": "确认网线两端已插紧，再查看交换机端口的链路指示灯。",
+            "page": null,
+            "source_uri": null
+          },
+          {
+            "cmark": "c3",
+            "chunk_id": 3,
+            "document_id": 1,
+            "ordinal": 2,
+            "heading_path": [
+              "AX-100 网关现场排障手册",
+              "E17 联网故障",
+              "链路正常时"
+            ],
+            "snippet": "记录设备的 MAC 地址和交换机端口编号，请现场网络管理员检查 DHCP 地址池。",
+            "page": null,
+            "source_uri": null
+          }
+        ],
+        "version_notes": [],
+        "refusal": null
+      }
+    },
+    {
+      "id": "e17-dhcp",
+      "type": "fact",
+      "expected": "answer",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true,
+        "ordered_trace": true,
+        "trace_status": true,
+        "normal_execution": true
+      },
+      "run_id": 2,
+      "first_event_ms": 16,
+      "answer_ms": 1766,
+      "harness_version": "0.28.0",
+      "tokens": {
+        "prompt_tokens": 275,
+        "completion_tokens": 8
+      },
+      "evidence": {
+        "answer": "记录设备的 MAC 地址和交换机端口编号，请现场网络管理员检查 DHCP 地址池。 [c1]",
+        "citations": [
+          {
+            "cmark": "c1",
+            "chunk_id": 3,
+            "document_id": 1,
+            "ordinal": 2,
+            "heading_path": [
+              "AX-100 网关现场排障手册",
+              "E17 联网故障",
+              "链路正常时"
+            ],
+            "snippet": "记录设备的 MAC 地址和交换机端口编号，请现场网络管理员检查 DHCP 地址池。",
+            "page": null,
+            "source_uri": null
+          }
+        ],
+        "version_notes": [],
+        "refusal": null
+      }
+    },
+    {
+      "id": "ticket-code",
+      "type": "exact",
+      "expected": "answer",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true,
+        "ordered_trace": true,
+        "trace_status": true,
+        "normal_execution": true
+      },
+      "run_id": 3,
+      "first_event_ms": 10,
+      "answer_ms": 1854,
+      "harness_version": "0.28.0",
+      "tokens": {
+        "prompt_tokens": 291,
+        "completion_tokens": 8
+      },
+      "evidence": {
+        "answer": "E17 排查后仍无法获取地址时，售后工程师应将工单转给网络值班组，并填写二线交接编号 KF-SUP-217。 [c1]",
+        "citations": [
+          {
+            "cmark": "c1",
+            "chunk_id": 5,
+            "document_id": 1,
+            "ordinal": 4,
+            "heading_path": [
+              "AX-100 网关现场排障手册",
+              "AX-100 E17 二线升级流程"
+            ],
+            "snippet": "E17 排查后仍无法获取地址时，售后工程师应将工单转给网络值班组，并填写二线交接编号 KF-SUP-217。",
+            "page": null,
+            "source_uri": null
+          }
+        ],
+        "version_notes": [],
+        "refusal": null
+      }
+    },
+    {
+      "id": "kfd-current",
+      "type": "version",
+      "expected": "answer",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true,
+        "current_version": true,
+        "ordered_trace": true,
+        "trace_status": true,
+        "normal_execution": true
+      },
+      "run_id": 4,
+      "first_event_ms": 12,
+      "answer_ms": 1888,
+      "harness_version": "0.28.0",
+      "tokens": {
+        "prompt_tokens": 285,
+        "completion_tokens": 8
+      },
+      "evidence": {
+        "answer": "KFD-742 完成上电自检时，电源灯呈绿色常亮。 [c1]",
+        "citations": [
+          {
+            "cmark": "c1",
+            "chunk_id": 18,
+            "document_id": 9,
+            "ordinal": 0,
+            "heading_path": [
+              "KFD-742 自检手册 V2",
+              "KFD-742 自检手册 V2",
+              "KFD-742 电源灯状态"
+            ],
+            "snippet": "KFD-742 完成上电自检时，电源灯呈绿色常亮。",
+            "page": null,
+            "source_uri": null
+          }
+        ],
+        "version_notes": [
+          {
+            "document_id": 9,
+            "version": "V2",
+            "effective_at": "2025-01-01",
+            "has_previous": true
+          }
+        ],
+        "refusal": null
+      }
+    },
+    {
+      "id": "router-password",
+      "type": "no_answer",
+      "expected": "refuse",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true,
+        "standard_refusal": true,
+        "ordered_trace": true,
+        "trace_status": true,
+        "normal_execution": true
+      },
+      "run_id": 5,
+      "first_event_ms": 12,
+      "answer_ms": 294,
+      "harness_version": "0.28.0",
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "evidence": {
+        "answer": null,
+        "citations": [],
+        "version_notes": [],
+        "refusal": {
+          "code": "no_enough_evidence",
+          "user_message": "当前知识库未找到足够相关的证据。"
+        }
+      }
+    },
+    {
+      "id": "repair-expense",
+      "type": "no_answer",
+      "expected": "refuse",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true,
+        "standard_refusal": true,
+        "ordered_trace": true,
+        "trace_status": true,
+        "normal_execution": true
+      },
+      "run_id": 6,
+      "first_event_ms": 12,
+      "answer_ms": 349,
+      "harness_version": "0.28.0",
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "evidence": {
+        "answer": null,
+        "citations": [],
+        "version_notes": [],
+        "refusal": {
+          "code": "no_enough_evidence",
+          "user_message": "当前知识库未找到足够相关的证据。"
+        }
+      }
+    }
+  ]
+}

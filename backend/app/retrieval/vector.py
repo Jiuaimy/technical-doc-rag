@@ -5,6 +5,7 @@ from sqlalchemy.engine import RowMapping
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from ..authz.chunks import VISIBLE_CHUNKS
+from ..retrieval.version_scope import visible_query
 
 MIN_VECTOR_SIMILARITY = 0.42
 VECTOR_SCORED = """
@@ -25,7 +26,7 @@ async def search_vectors(
     classification: str | None = None,
 ) -> Sequence[RowMapping]:
     result = await connection.execute(
-        text(f"WITH {VISIBLE_CHUNKS}, {VECTOR_SCORED} {VECTOR_TOP}"),
+        visible_query(f"WITH {VISIBLE_CHUNKS}, {VECTOR_SCORED} {VECTOR_TOP}"),
         {"embedding": embedding, "tenant_id": tenant_id, "minimum_similarity": MIN_VECTOR_SIMILARITY, "limit": limit,
          "user_id": user_id, "classification": classification},
     )

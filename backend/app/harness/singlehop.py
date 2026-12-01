@@ -12,6 +12,7 @@ from ..auth.session import Principal
 from ..llm.gateway import InvalidSelection, select_evidence
 from ..retrieval.reranker import RerankerUnavailable
 from ..retrieval.service import retrieve_hits
+from ..retrieval.version_scope import CURRENT_SCOPE
 from .answer import (
     MIN_EVIDENCE_RELEVANCE,
     Citation,
@@ -65,7 +66,7 @@ async def execute_single(
         offsets = evidence_offsets(candidates, hits)
         progress = SingleProgress(
             next_step="relevance" if candidates else "finalize",
-            decision="candidates_found" if candidates else "no_candidates",
+            decision="candidates_found" if candidates else "version_information_missing" if CURRENT_SCOPE.get().series else "no_candidates",
             candidates=candidates,
             candidate_offsets=offsets,
         )
@@ -73,6 +74,7 @@ async def execute_single(
             "candidate_count": retrieval.candidates, "evidence_chunks": len(hits), "rerank": retrieval.rerank,
             "timings_ms": retrieval.timings_ms, "recall_cache": retrieval.recall_cache, "lexical": retrieval.lexical,
             "chunk_ids": [hit["chunk_id"] for hit in hits],
+            "document_series": CURRENT_SCOPE.get().series, "document_version": CURRENT_SCOPE.get().version,
             "candidate_spans": evidence_spans(candidates, offsets),
         }, progress, round((perf_counter() - started) * 1000))
 

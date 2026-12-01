@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "mode": "single_user_rag",
+  "dataset_sha256": "0fe725bcf928d1ff0c7b6cdd1e68e8a11ef411fa3db0267b613a9de7d1eab2e5",
+  "fixture_sha256": "3696a46746baaed2e809c79c9b4960972b447fc0f73f4ab7e7e7700728357b83",
+  "top_k": 5,
+  "summary": {
+    "passed": 5,
+    "total": 6,
+    "gold_retrieval_coverage": null,
+    "refusal_correct": 2,
+    "refusal_total": 2,
+    "task_contract_passed": 0,
+    "task_terminal_correct": 0,
+    "task_total": 0,
+    "p95_first_event_ms": 17,
+    "p95_answer_ms": 7338,
+    "tokens": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "e17-fact",
+      "type": "fact",
+      "expected": "answer",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true
+      },
+      "run_id": 1,
+      "first_event_ms": 8,
+      "answer_ms": 7338
+    },
+    {
+      "id": "e17-dhcp",
+      "type": "fact",
+      "expected": "answer",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true
+      },
+      "run_id": 2,
+      "first_event_ms": 7,
+      "answer_ms": 2341
+    },
+    {
+      "id": "ticket-code",
+      "type": "exact",
+      "expected": "answer",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true
+      },
+      "run_id": 3,
+      "first_event_ms": 7,
+      "answer_ms": 2537
+    },
+    {
+      "id": "kfd-current",
+      "type": "version",
+      "expected": "answer",
+      "passed": false,
+      "checks": {
+        "expected_outcome": false,
+        "citation_integrity": true,
+        "gold_anchors": false,
+        "no_forbidden_content": true,
+        "current_version": false
+      },
+      "run_id": 4,
+      "first_event_ms": 7,
+      "answer_ms": 755
+    },
+    {
+      "id": "router-password",
+      "type": "no_answer",
+      "expected": "refuse",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true,
+        "standard_refusal": true
+      },
+      "run_id": 5,
+      "first_event_ms": 17,
+      "answer_ms": 562
+    },
+    {
+      "id": "repair-expense",
+      "type": "no_answer",
+      "expected": "refuse",
+      "passed": true,
+      "checks": {
+        "expected_outcome": true,
+        "citation_integrity": true,
+        "gold_anchors": true,
+        "no_forbidden_content": true,
+        "standard_refusal": true
+      },
+      "run_id": 6,
+      "first_event_ms": 12,
+      "answer_ms": 830
+    }
+  ]
+}
